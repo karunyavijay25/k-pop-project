@@ -658,7 +658,7 @@ def render_research_reports(
     with q_cols[1]:
         render_kpi_card("Clean Rows", f"{quality_report.clean_rows:,}")
     with q_cols[2]:
-        render_kpi_card("Observed Days", f"{quality_report.observed_days} / {quality_report.expected_days}")
+        render_kpi_card("Observed Days", f"{quality_report.observed_days} / {quality_report.expected_days}", f"{quality_report.snapshot_completeness_pct:.1f}% complete")
     with q_cols[3]:
         render_kpi_card("Missing Snapshots", f"{len(quality_report.missing_snapshot_dates)}")
 
@@ -699,5 +699,23 @@ def render_research_reports(
             data="".join(md_lines).encode("utf-8"),
             file_name="k_momentum_research_summary.md",
             mime="text/markdown",
+            use_container_width=True,
+        )
+
+    c4, c5 = st.columns(2)
+    with c4:
+        st.download_button(
+            "Download Chart Spells (CSV)",
+            data=spells.to_csv(index=False).encode("utf-8"),
+            file_name="k_momentum_chart_spells.csv",
+            mime="text/csv",
+            use_container_width=True,
+        )
+    with c5:
+        st.download_button(
+            "Download Artist Leaderboard (CSV)",
+            data=artist_df.to_csv(index=False).encode("utf-8"),
+            file_name="k_momentum_artist_leaderboard.csv",
+            mime="text/csv",
             use_container_width=True,
         )
