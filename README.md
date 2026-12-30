@@ -1,42 +1,75 @@
-Redesign the README.md of my K-Momentum Intelligence project into a polished, professional, industry-standard Data Science project portfolio.
+## ADDITIONAL REQUIREMENT: PICTORIAL PROJECT FLOW AND VISUAL EXPLANATIONS
 
-**Design direction:**
-- Minimal, elegant and research-oriented.
-- White/light background with restrained dark navy and muted violet accents.
-- Clean typography, consistent heading hierarchy and balanced spacing.
-- No excessive emojis, decorative badges, oversized headings or unnecessary visual elements.
-- Avoid long repetitive paragraphs.
+I specifically need professional pictorial representations throughout the README. Do not rely only on Mermaid flowcharts and text.
 
-**Required structure:**
-1. Project title and concise subtitle.
-2. A clean project banner or understated visual header.
-3. Overview and problem statement.
-4. Key objectives and research questions.
-5. System architecture diagram.
-6. Analytical workflow diagram.
-7. Core methodology with clearly formatted Momentum and Fandom Proxy equations.
-8. Dashboard modules with a compact visual overview.
-9. Technology stack.
-10. Project structure.
-11. Installation and execution.
-12. Testing and validation.
-13. Limitations and future enhancements.
-14. Conclusion and GitHub repository link.
+Create a dedicated `docs/images/` directory and generate clean, high-resolution PNG diagrams for the following:
 
-**Visual requirements:**
-- Include only 2–3 meaningful Mermaid diagrams.
-- Use simple, readable flowcharts with consistent labels.
-- Add a compact methodology illustration showing the relationship between re-entry, momentum and sustainability.
-- Create a clean dashboard screenshot gallery using actual screenshots from the project, if available.
-- Do not invent screenshots, results, statistics or performance claims.
-- Use tables only when they improve readability.
+### 1. Complete Project Workflow
+A large horizontal visual:
 
-**Important:**
-- Preserve the actual project methodology, equations, column names and technical details.
-- Do not modify Python source code or analytical functionality.
-- Do not add unnecessary sections just to make the README longer.
-- Ensure all Mermaid diagrams render correctly on GitHub.
-- Keep the README visually balanced on desktop and mobile.
-- Make the result look like documentation for a serious academic research and analytics product.
+CSV Dataset
+→ Data Validation
+→ Data Preprocessing
+→ Observed-Date Analysis
+→ Re-Entry Detection
+→ Feature Engineering
+→ Momentum & Fandom Scoring
+→ Statistical Analysis
+→ Interactive Dashboard
+→ Research Insights
 
-First inspect the existing README and project files, then redesign README.md and verify its Markdown formatting.
+### 2. Data Processing Flow
+Show raw data entering the system, cleaning, normalisation, duplicate handling, validation and the final analytical dataset.
+
+### 3. Chart Re-Entry Lifecycle
+Create a visual timeline showing:
+- Initial chart entry.
+- Continuous chart presence.
+- Observed chart exit.
+- Days absent from observed snapshots.
+- Comeback and re-entry.
+- Post-comeback chart performance.
+
+Clearly distinguish missing snapshot dates from confirmed observed absences.
+
+### 4. Analytical Scoring Model
+Create a professional visual showing the three Momentum components and four Fandom Proxy components, including their exact weights and equations.
+
+### 5. Sustainability Analysis
+Show the difference between:
+- Strong comeback with short retention.
+- Moderate comeback with sustained chart presence.
+
+Use illustrative data, clearly marked as hypothetical.
+
+### 6. Dashboard Architecture
+Show all eight dashboard modules connected to the central analytical engine.
+
+### 7. User Journey
+Show the process from opening the application and uploading a CSV to exploring analytics and generating research reports.
+
+### DESIGN SPECIFICATIONS
+
+- Professional data science research infographic style.
+- White or very light background.
+- Navy, slate and muted violet accents.
+- Thin connectors and consistent arrow directions.
+- Clean vector-style diagrams.
+- Clear labels, readable typography and balanced spacing.
+- No cartoon graphics, unnecessary icons, gradients or excessive decoration.
+- Export diagrams as high-resolution PNG files.
+- Ensure diagrams remain readable when viewed inside GitHub README.
+
+### README INTEGRATION
+
+Embed each image in the appropriate section using relative paths, for example:
+
+`docs/images/project-workflow.png`
+
+Do not leave empty image placeholders.
+
+Use actual generated diagrams, not fake dashboard screenshots.
+
+Keep Mermaid diagrams for technical architecture where useful, but use the PNG diagrams for the main pictorial explanations.
+
+At the end, verify every image path and confirm that all images render correctly in the README preview.
