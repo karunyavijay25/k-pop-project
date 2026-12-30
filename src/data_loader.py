@@ -42,6 +42,12 @@ class DataQualityReport:
     incomplete_snapshot_dates: dict[str, int] = field(default_factory=dict)
     cleaning_notes: list[str] = field(default_factory=list)
 
+    @property
+    def snapshot_completeness_pct(self) -> float:
+        if self.expected_days <= 0:
+            return 0.0
+        return round((self.observed_days / self.expected_days) * 100.0, 2)
+
 
 def _normalize_str(series: pd.Series) -> pd.Series:
     return (
