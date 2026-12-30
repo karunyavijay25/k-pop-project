@@ -110,3 +110,14 @@ def test_right_censored_spell_flagging():
     exited = spells[spells["song"] == "Exited"].iloc[0]
     assert bool(active["is_right_censored"]) is True
     assert bool(exited["is_right_censored"]) is False
+
+
+def test_cohens_d_and_group_comparison():
+    a = pd.Series([10.0, 12.0, 14.0, 16.0])
+    b = pd.Series([2.0, 4.0, 6.0, 8.0])
+    d = compute_cohens_d(a, b)
+    assert d > 0
+    comp = run_group_comparison(a, b, "High", "Low", "Momentum")
+    assert comp["n_a"] == 4
+    assert comp["n_b"] == 4
+    assert comp["significant_05"] is True
