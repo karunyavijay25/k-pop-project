@@ -144,7 +144,7 @@ def load_and_clean_data(source: str | BinaryIO) -> tuple[pd.DataFrame, DataQuali
         df["album_type"].fillna("unknown").astype(str).str.strip().str.lower()
     )
     df["is_explicit"] = _parse_bool(df["is_explicit"])
-    df["album_cover_url"] = df["album_cover_url"].fillna("").astype(str).str.strip()
+    df["album_cover_url"] = df["album_cover_url"].astype(object).fillna("").astype(str).str.strip()
 
     # 5. Deduplicate same (date, track_id) keeping best (lowest) position
     df = df.sort_values(["date", "position", "popularity"], ascending=[True, True, False])
