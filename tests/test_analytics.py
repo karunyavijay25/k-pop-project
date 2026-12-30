@@ -148,3 +148,18 @@ def test_generate_research_summary():
     res = generate_research_summary(spells, songs, artists)
     assert len(res["findings"]) >= 4
     assert len(res["recommendations"]) >= 2
+
+
+def test_monthly_trends_and_top10_rate():
+    assert compute_monthly_comeback_trends(pd.DataFrame()).empty
+    assert compute_top10_retention_rate(pd.DataFrame()) == 0.0
+    spells = pd.DataFrame({
+        "entry_date": pd.to_datetime(["2024-05-01", "2024-05-15", "2024-06-01"]),
+        "entry_type": ["First Entry", "Re-entry", "First Entry"],
+        "spell_num": [1, 2, 1],
+        "momentum_score": [60.0, 80.0, 70.0],
+        "peak_rank": [5, 15, 8],
+    })
+    trends = compute_monthly_comeback_trends(spells)
+    assert len(trends) == 3
+    assert compute_top10_retention_rate(spells) == 66.7
