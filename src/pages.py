@@ -20,7 +20,7 @@ from src.analytics import (
     run_group_comparison,
 )
 from src.data_loader import DataQualityReport
-from src.theme import CHART_COLORS, PALETTE, render_kpi_card, render_song_card, style_plotly_fig
+from src.theme import CHART_COLORS, PALETTE, render_kpi_card, render_page_header, render_song_card, style_plotly_fig
 
 
 def _empty_guard(df: pd.DataFrame, label: str = "records") -> bool:
@@ -40,7 +40,7 @@ def render_executive_overview(
     artist_df: pd.DataFrame,
     quality_report: DataQualityReport,
 ) -> None:
-    st.markdown("## Executive Overview")
+    render_page_header("Executive Overview", "Market-wide comeback activity, re-entry volume, and top-performing tracks.")
     if _empty_guard(df):
         return
 
@@ -175,7 +175,7 @@ def render_executive_overview(
 # 2. Chart Re-entry Intelligence
 # ---------------------------------------------------------------------------
 def render_reentry_intelligence(df: pd.DataFrame, spells: pd.DataFrame, song_summary: pd.DataFrame) -> None:
-    st.markdown("## Chart Re-entry Intelligence")
+    render_page_header("Chart Re-entry Intelligence", "Track exit-and-return cycles, absence gaps, and song-level rank trajectories.")
     if _empty_guard(spells, "chart spells"):
         return
 
@@ -220,7 +220,7 @@ def render_reentry_intelligence(df: pd.DataFrame, spells: pd.DataFrame, song_sum
             x="date",
             y="position",
             markers=True,
-            color_discrete_sequence=[PALETTE["highlight"]],
+            color_discrete_sequence=[PALETTE["accent"]],
             labels={"date": "Date", "position": "Chart Rank"},
         )
         fig_tl.update_yaxes(autorange="reversed", range=[51, 0])
@@ -236,7 +236,7 @@ def render_reentry_intelligence(df: pd.DataFrame, spells: pd.DataFrame, song_sum
 # 3. Comeback Momentum Analysis
 # ---------------------------------------------------------------------------
 def render_momentum_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) -> None:
-    st.markdown("## Comeback Momentum Analysis")
+    render_page_header("Comeback Momentum Analysis", "Compare initial chart entries against re-entry spikes across rank and popularity.")
     if _empty_guard(spells, "chart spells"):
         return
 
@@ -273,7 +273,7 @@ def render_momentum_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) -
             y="momentum_score",
             color="entry_type",
             hover_data=["song", "artist", "peak_rank"],
-            color_discrete_map={"First Entry": PALETTE["secondary"], "Re-entry": PALETTE["highlight"]},
+            color_discrete_map={"First Entry": PALETTE["secondary"], "Re-entry": PALETTE["accent"]},
             labels={"rank_movement_7d": "7-Day Rank Improvement (+ = Climbed)", "momentum_score": "Momentum Score"},
         )
         st.plotly_chart(style_plotly_fig(fig_rank7, "7-Day Rank Movement vs. Momentum Score", 360), use_container_width=True)
@@ -308,7 +308,7 @@ def render_momentum_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) -
 # 4. Momentum Sustainability
 # ---------------------------------------------------------------------------
 def render_sustainability(spells: pd.DataFrame) -> None:
-    st.markdown("## Momentum Sustainability")
+    render_page_header("Momentum Sustainability", "Evaluate post-comeback retention, rank decay speed, and chart volatility.")
     if _empty_guard(spells, "chart spells"):
         return
 
@@ -344,7 +344,7 @@ def render_sustainability(spells: pd.DataFrame) -> None:
             y="days_on_chart",
             color="entry_type",
             hover_data=["song", "artist", "sustainability_score"],
-            color_discrete_map={"First Entry": PALETTE["secondary"], "Re-entry": PALETTE["highlight"]},
+            color_discrete_map={"First Entry": PALETTE["secondary"], "Re-entry": PALETTE["accent"]},
             labels={"rank_decay_speed": "Rank Decay Speed (Positions / Day)", "days_on_chart": "Retention Days"},
         )
         st.plotly_chart(style_plotly_fig(fig_decay, "Rank Decay Speed vs. Chart Retention", 370), use_container_width=True)
@@ -364,7 +364,7 @@ def render_sustainability(spells: pd.DataFrame) -> None:
 # 5. Content Attribute Analysis
 # ---------------------------------------------------------------------------
 def render_content_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) -> None:
-    st.markdown("## Content Attribute Analysis")
+    render_page_header("Content Attribute Analysis", "Assess how release format, explicitness, duration, and album size relate to performance.")
     if _empty_guard(song_summary, "songs"):
         return
 
@@ -396,7 +396,7 @@ def render_content_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) ->
             x="rating_label",
             y="max_momentum_score",
             color="content_rating",
-            color_discrete_map={"Clean": PALETTE["secondary"], "Explicit": PALETTE["highlight"]},
+            color_discrete_map={"Clean": PALETTE["secondary"], "Explicit": PALETTE["accent"]},
             labels={"rating_label": "Content Rating", "max_momentum_score": "Max Momentum Score"},
         )
         st.plotly_chart(style_plotly_fig(fig_exp, "Explicit vs. Clean Content Momentum", 350), use_container_width=True)
@@ -431,7 +431,7 @@ def render_content_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) ->
 # 6. Fandom Intensity Leaderboard
 # ---------------------------------------------------------------------------
 def render_fandom_leaderboard(song_summary: pd.DataFrame, artist_df: pd.DataFrame) -> None:
-    st.markdown("## Fandom Intensity Leaderboard")
+    render_page_header("Fandom Intensity Intelligence", "Behavioral proxy rankings inferred from re-entry frequency, momentum, and recovery speed.")
     st.markdown(
         '<div class="disclaimer-box">Methodology Note: Fandom Intensity Proxy (F = 0.35E + 0.30M + 0.20G + 0.15V) '
         "is inferred strictly from South Korea Top 50 playlist behavior. It does not directly measure fan counts "
@@ -478,7 +478,7 @@ def render_fandom_leaderboard(song_summary: pd.DataFrame, artist_df: pd.DataFram
 # 7. Statistical Insights
 # ---------------------------------------------------------------------------
 def render_statistical_insights(spells: pd.DataFrame, song_summary: pd.DataFrame) -> None:
-    st.markdown("## Statistical Insights")
+    render_page_header("Statistical Insights", "Hypothesis tests, Spearman/Pearson correlations, and IQR outlier detection.")
     if _empty_guard(spells, "chart spells"):
         return
 
@@ -554,7 +554,7 @@ def render_research_reports(
     artist_df: pd.DataFrame,
     quality_report: DataQualityReport,
 ) -> None:
-    st.markdown("## Research Reports & Export")
+    render_page_header("Research Reports & Export", "Automated findings, data quality audit, and downloadable research datasets.")
 
     summary = generate_research_summary(spells, song_summary, artist_df)
     st.markdown('<div class="section-header">Automated Key Findings</div>', unsafe_allow_html=True)

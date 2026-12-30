@@ -6,16 +6,17 @@ import plotly.graph_objects as go
 import streamlit as st
 
 PALETTE = {
-    "bg": "#09090F",
-    "sidebar": "#10101A",
-    "card": "#181824",
-    "card_hover": "#1F1F2E",
+    "bg": "#0B0B12",
+    "sidebar": "#11111B",
+    "card": "#191925",
+    "card_hover": "#202030",
     "border": "#262638",
     "primary": "#A78BFA",
     "secondary": "#22D3EE",
     "accent": "#F472B6",
+    "highlight": "#F472B6",
     "text": "#F8FAFC",
-    "muted": "#94A3B8",
+    "muted": "#A1A1B5",
 }
 
 CHART_COLORS = ["#A78BFA", "#22D3EE", "#F472B6", "#34D399", "#FBBF24", "#818CF8"]
@@ -238,6 +239,21 @@ def inject_custom_css() -> None:
             margin-bottom: 1rem;
         }}
 
+        /* Dark theme overrides for Streamlit inputs & tables */
+        div[data-testid="stDataFrame"] {
+            background-color: #191925;
+            border: 1px solid #262638;
+            border-radius: 10px;
+        }
+
+        .stTextInput input, .stSelectbox div[data-baseweb="select"] > div,
+        .stMultiSelect div[data-baseweb="select"] > div,
+        .stDateInput input {
+            background-color: #191925 !important;
+            color: #F8FAFC !important;
+            border-color: #262638 !important;
+        }
+
         #MainMenu {{visibility: hidden;}}
         footer {{visibility: hidden;}}
         </style>
@@ -256,6 +272,19 @@ def render_brand_logo() -> None:
                 <div class="brand-title">K-MOMENTUM</div>
                 <div class="brand-sub">South Korea Top 50 Intelligence</div>
             </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_page_header(title: str, subtitle: str) -> None:
+    """Render a consistent page title and description."""
+    st.markdown(
+        f"""
+        <div style="margin-bottom: 1.1rem;">
+            <h2 style="margin: 0 0 0.25rem 0; color: {PALETTE['text']}; font-size: 1.65rem; font-weight: 800;">{title}</h2>
+            <p style="margin: 0; color: {PALETTE['muted']}; font-size: 0.92rem;">{subtitle}</p>
         </div>
         """,
         unsafe_allow_html=True,
