@@ -20,7 +20,17 @@ from src.analytics import (
     run_group_comparison,
 )
 from src.data_loader import DataQualityReport
-from src.theme import CHART_COLORS, PALETTE, render_kpi_card, render_page_header, render_song_card, style_plotly_fig
+from src.theme import (
+    CHART_COLORS,
+    CHART_HEIGHT_FULL,
+    CHART_HEIGHT_GRID,
+    PALETTE,
+    render_kpi_card,
+    render_page_header,
+    render_section_header,
+    render_song_card,
+    style_plotly_fig,
+)
 
 
 def _empty_guard(df: pd.DataFrame, label: str = "records") -> bool:
@@ -79,7 +89,7 @@ def render_executive_overview(
         )
 
     # Daily chart activity
-    st.markdown('<div class="section-header">Daily Chart Activity & Comeback Volume</div>', unsafe_allow_html=True)
+    render_section_header("Market Activity & Comeback Volume", "Daily average playlist popularity alongside chart re-entry events.")
     daily = df.groupby("date").agg(
         tracks=("track_id", "count"),
         avg_pop=("popularity", "mean"),
@@ -115,11 +125,11 @@ def render_executive_overview(
         yaxis=dict(title="Avg Popularity", gridcolor=PALETTE["border"]),
         yaxis2=dict(title="Re-entries", overlaying="y", side="right", showgrid=False),
     )
-    st.plotly_chart(style_plotly_fig(fig_daily, "Daily Average Popularity vs. Re-entry Events", 370), use_container_width=True)
+    st.plotly_chart(style_plotly_fig(fig_daily, "Daily Average Popularity vs. Re-entry Events", CHART_HEIGHT_FULL), use_container_width=True)
 
     col_l, col_r = st.columns([1.1, 1.2])
     with col_l:
-        st.markdown('<div class="section-header">Top Comeback Artists</div>', unsafe_allow_html=True)
+        render_section_header("Top Comeback Artists", "Artists ranked by total chart re-entry volume.")
         top_art = artist_df.sort_values("total_reentries", ascending=False).head(10)
         if not top_art.empty:
             fig_art = px.bar(
@@ -131,10 +141,10 @@ def render_executive_overview(
                 color_continuous_scale=["#22D3EE", "#A78BFA", "#F472B6"],
                 labels={"total_reentries": "Total Re-entries", "artist": "", "avg_momentum_score": "Avg Momentum"},
             )
-            st.plotly_chart(style_plotly_fig(fig_art, "Top 10 Artists by Re-entry Volume", 360), use_container_width=True)
+            st.plotly_chart(style_plotly_fig(fig_art, "Top 10 Artists by Re-entry Volume", CHART_HEIGHT_GRID), use_container_width=True)
 
     with col_r:
-        st.markdown('<div class="section-header">Recent Comeback Highlights</div>', unsafe_allow_html=True)
+        render_section_header("Recent Comeback Highlights", "Latest chart re-entries and their peak ranks.")
         if not reentries.empty:
             recent = (
                 reentries.sort_values("entry_date", ascending=False)
@@ -158,7 +168,7 @@ def render_executive_overview(
         else:
             st.info("No re-entry events in the selected filter range.")
 
-    st.markdown('<div class="section-header">High-Momentum Songs</div>', unsafe_allow_html=True)
+    render_section_header("High-Momentum Songs", "Tracks achieving the highest comeback momentum scores.")
     high_mom = song_summary.sort_values("max_momentum_score", ascending=False).head(6)
     hm_cols = st.columns(3)
     for idx, (_, row) in enumerate(high_mom.iterrows()):

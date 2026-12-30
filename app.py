@@ -24,8 +24,8 @@ from src.theme import inject_custom_css, render_brand_logo
 DEFAULT_DATA_PATH = Path(__file__).parent / "data" / "south_korea_top50.csv"
 
 NAV_ITEMS = {
-    "◈  Overview": "Overview",
-    "↺  Re-entry Intelligence": "Re-entry Intelligence",
+    "◈  Executive Overview": "Executive Overview",
+    "↺  Chart Re-entry": "Chart Re-entry",
     "⚡  Momentum Analysis": "Momentum Analysis",
     "◷  Sustainability": "Sustainability",
     "♫  Content Analysis": "Content Analysis",
@@ -139,9 +139,9 @@ def main() -> None:
     f_artist_df = compute_artist_leaderboard(f_songs)
 
     # Route to selected page
-    if page == "Overview":
+    if page == "Executive Overview":
         render_executive_overview(f_df, f_spells, f_songs, f_artist_df, quality_report)
-    elif page == "Re-entry Intelligence":
+    elif page == "Chart Re-entry":
         render_reentry_intelligence(f_df, f_spells, f_songs)
     elif page == "Momentum Analysis":
         render_momentum_analysis(f_spells, f_songs)
