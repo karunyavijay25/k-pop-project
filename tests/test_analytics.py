@@ -185,3 +185,15 @@ def test_missing_required_columns_raises():
     bad_csv = _make_csv([{"date": "01-01-2024", "position": 1}])
     with pytest.raises(ValueError, match="Missing required columns"):
         load_and_clean_data(bad_csv)
+
+
+def test_invalid_positions_removed():
+    rows = [
+        {"date": "01-01-2024", "position": 0, "song": "Bad0", "artist": "A", "popularity": 80, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        {"date": "01-01-2024", "position": 51, "song": "Bad51", "artist": "A", "popularity": 80, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        {"date": "01-01-2024", "position": 1, "song": "Good", "artist": "A", "popularity": 80, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+    ]
+    df, report = load_and_clean_data(_make_csv(rows))
+    assert report.invalid_position_count == 2
+    assert len(df) == 1
+    assert df.iloc[0]["song"] == "Good"
