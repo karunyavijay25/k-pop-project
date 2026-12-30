@@ -240,19 +240,19 @@ def inject_custom_css() -> None:
         }}
 
         /* Dark theme overrides for Streamlit inputs & tables */
-        div[data-testid="stDataFrame"] {
+        div[data-testid="stDataFrame"] {{
             background-color: #191925;
             border: 1px solid #262638;
             border-radius: 10px;
-        }
+        }}
 
         .stTextInput input, .stSelectbox div[data-baseweb="select"] > div,
         .stMultiSelect div[data-baseweb="select"] > div,
-        .stDateInput input {
+        .stDateInput input {{
             background-color: #191925 !important;
             color: #F8FAFC !important;
             border-color: #262638 !important;
-        }
+        }}
 
         #MainMenu {{visibility: hidden;}}
         footer {{visibility: hidden;}}
