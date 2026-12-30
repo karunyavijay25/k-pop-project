@@ -5,9 +5,23 @@ import pandas as pd
 import pytest
 
 from src.analytics import (
+    compute_album_size_buckets,
     compute_artist_leaderboard,
+    compute_artist_momentum_consistency,
     compute_chart_spells,
+    compute_cohens_d,
+    compute_correlations,
+    compute_duration_buckets,
+    compute_first_entry_vs_reentry_summary,
+    compute_monthly_comeback_trends,
+    compute_rank_velocity,
+    compute_reentry_tier,
     compute_survival_curve,
+    compute_top10_retention_rate,
+    detect_iqr_outliers,
+    generate_research_summary,
+    minmax_0_100,
+    run_group_comparison,
 )
 from src.data_loader import load_and_clean_data
 
@@ -70,3 +84,15 @@ def test_empty_dataframe_guards():
     assert summary.empty
     assert compute_artist_leaderboard(summary).empty
     assert compute_survival_curve(spells).empty
+
+
+def test_minmax_0_100_edge_cases():
+    empty = pd.Series([], dtype=float)
+    assert minmax_0_100(empty).empty
+
+    const = pd.Series([5.0, 5.0, 5.0])
+    assert (minmax_0_100(const) == 50.0).all()
+
+    varied = pd.Series([10.0, 20.0, 30.0])
+    res = minmax_0_100(varied)
+    assert list(res) == [0.0, 50.0, 100.0]
