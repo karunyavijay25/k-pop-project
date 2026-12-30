@@ -42,12 +42,77 @@ def inject_custom_css() -> None:
             background-color: {PALETTE['bg']};
         }}
 
-        /* Fixed-width 250px sidebar */
+        /* Fixed-width 250px compact enterprise sidebar */
         section[data-testid="stSidebar"] {{
-            background-color: {PALETTE['sidebar']};
+            background-color: #11121B;
             border-right: 1px solid {PALETTE['border']};
             min-width: 250px !important;
             max-width: 250px !important;
+        }}
+
+        section[data-testid="stSidebar"] > div:first-child {{
+            padding: 16px 14px 24px 14px;
+        }}
+
+        /* Compact dark file uploader */
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section {{
+            background-color: #191B27 !important;
+            border: 1px dashed #2E3044 !important;
+            border-radius: 8px !important;
+            padding: 10px 12px !important;
+            min-height: 0 !important;
+        }}
+
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section small,
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] section span {{
+            color: {PALETTE['muted']} !important;
+            font-size: 0.75rem !important;
+        }}
+
+        section[data-testid="stSidebar"] [data-testid="stFileUploader"] button {{
+            background-color: #232536 !important;
+            color: {PALETTE['text']} !important;
+            border: 1px solid #2E3044 !important;
+            border-radius: 6px !important;
+            font-size: 0.75rem !important;
+            padding: 4px 10px !important;
+        }}
+
+        /* Compact navigation buttons (no radio circles) */
+        section[data-testid="stSidebar"] .stButton > button {{
+            width: 100%;
+            height: 40px;
+            justify-content: flex-start;
+            text-align: left;
+            padding: 0 12px;
+            margin-bottom: 2px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 500;
+            color: #CBD5E1;
+            background-color: transparent;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }}
+
+        section[data-testid="stSidebar"] .stButton > button:hover {{
+            background-color: #1A1B28;
+            color: {PALETTE['text']};
+            border-color: transparent;
+        }}
+
+        section[data-testid="stSidebar"] .stButton > button[kind="primary"] {{
+            background-color: rgba(167, 139, 250, 0.14);
+            color: {PALETTE['text']};
+            font-weight: 600;
+            border: 1px solid rgba(167, 139, 250, 0.28);
+            border-left: 3px solid {PALETTE['primary']};
+        }}
+
+        section[data-testid="stSidebar"] label {{
+            color: #CBD5E1 !important;
+            font-size: 0.78rem !important;
+            font-weight: 500 !important;
         }}
 
         .block-container {{

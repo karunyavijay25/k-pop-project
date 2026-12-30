@@ -58,9 +58,15 @@ def main() -> None:
     with st.sidebar:
         render_brand_logo()
 
-        uploaded = st.file_uploader("Upload Dataset (CSV)", type=["csv"], help="Optional: upload a custom South Korea Top 50 CSV.")
+        uploaded = st.file_uploader(
+            "Import dataset",
+            type=["csv"],
+            help="Upload a South Korea Top 50 CSV file.",
+        )
         file_bytes = uploaded.getvalue() if uploaded is not None else None
         file_name = uploaded.name if uploaded is not None else None
+        if file_name:
+            st.caption(f"Active: {file_name}")
 
         if file_bytes is None and not DEFAULT_DATA_PATH.exists():
             st.error("Default dataset not found at `data/south_korea_top50.csv`. Please upload a CSV file.")
@@ -72,10 +78,28 @@ def main() -> None:
             st.error(f"Dataset error: {exc}")
             st.stop()
 
-        nav_choice = st.radio("Navigation", list(NAV_ITEMS.keys()), label_visibility="collapsed")
-        page = NAV_ITEMS[nav_choice]
-        st.markdown("---")
-        st.markdown("#### Interactive Filters")
+        if "active_page" not in st.session_state:
+            st.session_state["active_page"] = "Executive Overview"
+
+        for label, target in NAV_ITEMS.items():
+            is_active = st.session_state["active_page"] == target
+            if st.button(
+                label,
+                key=f"nav_{target}",
+                type="primary" if is_active else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["active_page"] = target
+                st.rerun()
+
+        page = st.session_state["active_page"]
+
+        st.markdown("<hr style='margin: 12px 0; border-color: #292B39;'>", unsafe_allow_html=True)
+        st.markdown(
+            "<div style='font-size: 0.72rem; font-weight: 600; text-transform: uppercase; "
+            "letter-spacing: 0.06em; color: #9295A7; margin-bottom: 8px;'>Filters</div>",
+            unsafe_allow_html=True,
+        )
 
         min_date = df["date"].min().date()
         max_date = df["date"].max().date()
