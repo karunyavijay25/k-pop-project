@@ -197,3 +197,22 @@ def test_invalid_positions_removed():
     assert report.invalid_position_count == 2
     assert len(df) == 1
     assert df.iloc[0]["song"] == "Good"
+
+
+def test_rank_velocity_and_artist_consistency():
+    df = pd.DataFrame({
+        "track_id": ["t1", "t1"],
+        "date": pd.to_datetime(["2024-01-01", "2024-01-02"]),
+        "position": [10, 4],
+    })
+    vel = compute_rank_velocity(df)
+    assert vel.iloc[1]["rank_velocity"] == 6
+
+    spells = pd.DataFrame({
+        "artist": ["A", "A", "B"],
+        "spell_num": [1, 2, 1],
+        "momentum_score": [60.0, 80.0, 50.0],
+    })
+    cons = compute_artist_momentum_consistency(spells)
+    assert list(cons["artist"]) == ["A"]
+    assert cons.iloc[0]["avg_momentum"] == 70.0
