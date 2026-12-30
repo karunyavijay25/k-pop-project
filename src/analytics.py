@@ -252,6 +252,17 @@ def compute_survival_curve(spells: pd.DataFrame, max_window: int = 30) -> pd.Dat
     return pd.DataFrame(rows)
 
 
+def compute_cohens_d(a: pd.Series, b: pd.Series) -> float:
+    """Compute Cohen's d effect size between two numeric samples."""
+    if len(a) < 2 or len(b) < 2:
+        return np.nan
+    s1, s2 = a.std(ddof=1), b.std(ddof=1)
+    pooled = np.sqrt(((len(a) - 1) * s1**2 + (len(b) - 1) * s2**2) / (len(a) + len(b) - 2))
+    if pooled == 0 or pd.isna(pooled):
+        return 0.0
+    return round(float((a.mean() - b.mean()) / pooled), 3)
+
+
 def run_group_comparison(
     group_a: pd.Series,
     group_b: pd.Series,
@@ -274,6 +285,7 @@ def run_group_comparison(
         "median_b": round(float(b.median()), 3) if len(b) else np.nan,
         "mwu_p_value": np.nan,
         "welch_p_value": np.nan,
+        "cohens_d": np.nan,
         "significant_05": False,
     }
     if len(a) >= 3 and len(b) >= 3:
@@ -281,6 +293,7 @@ def run_group_comparison(
         _, t_p = stats.ttest_ind(a, b, equal_var=False)
         res["mwu_p_value"] = round(float(mwu_p), 5)
         res["welch_p_value"] = round(float(t_p), 5)
+        res["cohens_d"] = compute_cohens_d(a, b)
         res["significant_05"] = bool(mwu_p < 0.05)
     return res
 
