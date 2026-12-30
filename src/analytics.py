@@ -241,6 +241,39 @@ def compute_monthly_comeback_trends(spells: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def compute_reentry_tier(song_summary: pd.DataFrame) -> pd.DataFrame:
+    """Categorize songs into re-entry frequency tiers."""
+    if song_summary.empty:
+        return pd.DataFrame(columns=["tier", "song_count"])
+    bins = [-1, 0, 1, 3, 10**6]
+    labels = ["Single-Run (0)", "1x Comeback", "2-3x Comeback", "4+x Perennial"]
+    tiers = pd.cut(song_summary["num_reentries"], bins=bins, labels=labels)
+    out = tiers.value_counts().reindex(labels, fill_value=0).reset_index()
+    out.columns = ["tier", "song_count"]
+    return out
+
+
+def compute_album_size_buckets(song_summary: pd.DataFrame) -> pd.DataFrame:
+    """Group songs by release size (Single 1, EP 2-6, Album 7+)."""
+    if song_summary.empty:
+        return pd.DataFrame(columns=["size_bucket", "song_count", "avg_momentum", "avg_reentries"])
+    work = song_summary.dropna(subset=["total_tracks"]).copy()
+    work["size_bucket"] = pd.cut(
+        work["total_tracks"],
+        bins=[0, 1, 6, 10**6],
+        labels=["Single (1)", "EP / Mini (2-6)", "Full Album (7+)"],
+    )
+    return (
+        work.groupby("size_bucket", observed=False, as_index=False)
+        .agg(
+            song_count=("track_id", "count"),
+            avg_momentum=("max_momentum_score", "mean"),
+            avg_reentries=("num_reentries", "mean"),
+        )
+        .round(2)
+    )
+
+
 def compute_survival_curve(spells: pd.DataFrame, max_window: int = 30) -> pd.DataFrame:
     """Compute survival-style retention curve (% of spells still charting at day k)."""
     if spells.empty:
