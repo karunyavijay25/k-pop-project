@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # K-Momentum Intelligence
 
 **Comeback Momentum, Chart Re-Entry & Fandom Intensity Analysis of South Korea Top 50 Playlist**
@@ -51,3 +52,6 @@ streamlit run app.py
 ## Research Limitations
 - Fandom Intensity Proxy ($F$) is inferred solely from Top 50 playlist behavior and does not directly measure fan counts or prove causality.
 - Playlist popularity (0–100) is a platform-derived composite metric rather than raw stream counts.
+=======
+# k-pop-project
+>>>>>>> f684a8534314296cb3847815117dcc96d9ad0430
