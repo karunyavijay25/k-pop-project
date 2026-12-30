@@ -35,6 +35,7 @@ class DataQualityReport:
     invalid_popularity_count: int = 0
     invalid_position_count: int = 0
     invalid_duration_count: int = 0
+    invalid_total_tracks_count: int = 0
     date_min: pd.Timestamp | None = None
     date_max: pd.Timestamp | None = None
     expected_days: int = 0
@@ -146,6 +147,14 @@ def load_and_clean_data(source: str | BinaryIO) -> tuple[pd.DataFrame, DataQuali
         df.loc[df["duration_ms"] <= 0, "duration_ms"] = np.nan
         report.cleaning_notes.append(
             f"Flagged {invalid_dur} missing or non-positive duration_ms values as NaN."
+        )
+
+    invalid_tracks = int((df["total_tracks"].isna() | (df["total_tracks"] < 1)).sum())
+    if invalid_tracks > 0:
+        report.invalid_total_tracks_count = invalid_tracks
+        df.loc[df["total_tracks"] < 1, "total_tracks"] = np.nan
+        report.cleaning_notes.append(
+            f"Flagged {invalid_tracks} missing or invalid total_tracks (<1) values as NaN."
         )
 
     # 4. Normalization
