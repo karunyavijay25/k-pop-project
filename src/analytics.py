@@ -308,6 +308,29 @@ def compute_first_entry_vs_reentry_summary(spells: pd.DataFrame) -> pd.DataFrame
     )
 
 
+def compute_top10_retention_rate(spells: pd.DataFrame) -> float:
+    """Return percentage of spells that peak inside the Top 10."""
+    if spells.empty:
+        return 0.0
+    return round(float((spells["peak_rank"] <= 10).mean() * 100.0), 1)
+
+
+def compute_artist_momentum_consistency(spells: pd.DataFrame) -> pd.DataFrame:
+    """Compute artist-level average momentum vs momentum standard deviation."""
+    if spells.empty:
+        return pd.DataFrame()
+    agg = (
+        spells.groupby("artist", as_index=False)
+        .agg(
+            spells=("spell_num", "count"),
+            avg_momentum=("momentum_score", "mean"),
+            momentum_std=("momentum_score", "std"),
+        )
+        .fillna({"momentum_std": 0.0})
+    )
+    return agg[agg["spells"] >= 2].round(2)
+
+
 def compute_survival_curve(spells: pd.DataFrame, max_window: int = 30) -> pd.DataFrame:
     """Compute survival-style retention curve (% of spells still charting at day k)."""
     if spells.empty:
