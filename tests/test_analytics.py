@@ -163,3 +163,19 @@ def test_monthly_trends_and_top10_rate():
     trends = compute_monthly_comeback_trends(spells)
     assert len(trends) == 3
     assert compute_top10_retention_rate(spells) == 66.7
+
+
+def test_tier_and_bucket_aggregations():
+    songs = pd.DataFrame({
+        "track_id": ["a", "b", "c", "d"],
+        "num_reentries": [0, 1, 2, 5],
+        "total_tracks": [1, 4, 10, 12],
+        "duration_min": [2.1, 3.0, 3.8, 2.9],
+        "max_momentum_score": [50.0, 60.0, 70.0, 80.0],
+    })
+    tiers = compute_reentry_tier(songs)
+    assert int(tiers["song_count"].sum()) == 4
+    alb_b = compute_album_size_buckets(songs)
+    assert len(alb_b) == 3
+    dur_b = compute_duration_buckets(songs)
+    assert len(dur_b) == 3
