@@ -179,3 +179,9 @@ def test_tier_and_bucket_aggregations():
     assert len(alb_b) == 3
     dur_b = compute_duration_buckets(songs)
     assert len(dur_b) == 3
+
+
+def test_missing_required_columns_raises():
+    bad_csv = _make_csv([{"date": "01-01-2024", "position": 1}])
+    with pytest.raises(ValueError, match="Missing required columns"):
+        load_and_clean_data(bad_csv)
