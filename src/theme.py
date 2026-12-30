@@ -342,6 +342,16 @@ def inject_custom_css() -> None:
     )
 
 
+def format_rank(rank: float | int) -> str:
+    """Format a chart rank as '#1'."""
+    return f"#{int(round(rank))}"
+
+
+def format_pct(val: float) -> str:
+    """Format a percentage with 1 decimal place."""
+    return f"{val:.1f}%"
+
+
 def render_brand_logo() -> None:
     """Render K-MOMENTUM INTELLIGENCE brand header in sidebar."""
     st.markdown(
