@@ -121,3 +121,11 @@ def test_cohens_d_and_group_comparison():
     assert comp["n_a"] == 4
     assert comp["n_b"] == 4
     assert comp["significant_05"] is True
+
+
+def test_compute_correlations():
+    df = pd.DataFrame({"x": [1, 2, 3, 4, 5], "y": [2, 4, 6, 8, 10], "const": [1, 1, 1, 1, 1]})
+    res = compute_correlations(df, [("x", "y"), ("x", "const")])
+    assert res.iloc[0]["pearson_r"] == 1.0
+    assert bool(res.iloc[0]["significant_05"]) is True
+    assert pd.isna(res.iloc[1]["pearson_r"])
