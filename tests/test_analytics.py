@@ -136,3 +136,15 @@ def test_detect_iqr_outliers():
     outliers = detect_iqr_outliers(df, "score")
     assert list(outliers["song"]) == ["E"]
     assert detect_iqr_outliers(pd.DataFrame(), "score").empty
+
+
+def test_generate_research_summary():
+    empty_res = generate_research_summary(pd.DataFrame(), pd.DataFrame(), pd.DataFrame())
+    assert "No data" in empty_res["findings"][0]
+
+    df, _ = load_and_clean_data("data/south_korea_top50.csv")
+    spells, songs = compute_chart_spells(df)
+    artists = compute_artist_leaderboard(songs)
+    res = generate_research_summary(spells, songs, artists)
+    assert len(res["findings"]) >= 4
+    assert len(res["recommendations"]) >= 2
