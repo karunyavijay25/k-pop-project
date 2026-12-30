@@ -129,3 +129,10 @@ def test_compute_correlations():
     assert res.iloc[0]["pearson_r"] == 1.0
     assert bool(res.iloc[0]["significant_05"]) is True
     assert pd.isna(res.iloc[1]["pearson_r"])
+
+
+def test_detect_iqr_outliers():
+    df = pd.DataFrame({"song": ["A", "B", "C", "D", "E"], "score": [10, 11, 12, 13, 95]})
+    outliers = detect_iqr_outliers(df, "score")
+    assert list(outliers["song"]) == ["E"]
+    assert detect_iqr_outliers(pd.DataFrame(), "score").empty
