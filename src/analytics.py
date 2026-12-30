@@ -331,6 +331,15 @@ def compute_artist_momentum_consistency(spells: pd.DataFrame) -> pd.DataFrame:
     return agg[agg["spells"] >= 2].round(2)
 
 
+def compute_rank_velocity(df: pd.DataFrame) -> pd.DataFrame:
+    """Compute day-over-day rank change per track (positive = climbed up)."""
+    if df.empty:
+        return pd.DataFrame()
+    work = df.sort_values(["track_id", "date"]).copy()
+    work["rank_velocity"] = work.groupby("track_id")["position"].shift(1) - work["position"]
+    return work
+
+
 def compute_survival_curve(spells: pd.DataFrame, max_window: int = 30) -> pd.DataFrame:
     """Compute survival-style retention curve (% of spells still charting at day k)."""
     if spells.empty:
