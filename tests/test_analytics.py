@@ -1,0 +1,72 @@
+"""Unit and integration tests for K-Momentum Intelligence."""
+
+import io
+import pandas as pd
+import pytest
+
+from src.analytics import (
+    compute_artist_leaderboard,
+    compute_chart_spells,
+    compute_survival_curve,
+)
+from src.data_loader import load_and_clean_data
+
+
+def _make_csv(rows: list[dict]) -> io.BytesIO:
+    df = pd.DataFrame(rows)
+    return io.BytesIO(df.to_csv(index=False).encode("utf-8"))
+
+
+def test_real_dataset_loads_and_computes():
+    df, report = load_and_clean_data("data/south_korea_top50.csv")
+    assert not df.empty
+    assert report.raw_rows == 27800
+    assert report.exact_duplicates_removed == 16
+    assert len(report.missing_snapshot_dates) == 4
+
+    spells, song_summary = compute_chart_spells(df)
+    assert not spells.empty
+    assert not song_summary.empty
+    assert (spells["momentum_score"].between(0, 100)).all()
+    assert (song_summary["fandom_score"].between(0, 100)).all()
+
+
+def test_reentry_vs_missing_snapshot_date():
+    # Day 1, Day 2, [Day 3 missing from dataset], Day 4 -> should be 1 continuous spell!
+    # Day 5 has another song, so Day 5 is observed, Day 6 song A returns -> genuine re-entry!
+    rows = [
+        {"date": "01-01-2024", "position": 10, "song": "Song A", "artist": "Artist 1", "popularity": 80, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        {"date": "02-01-2024", "position": 8, "song": "Song A", "artist": "Artist 1", "popularity": 82, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        # 03-01-2024 missing completely
+        {"date": "04-01-2024", "position": 7, "song": "Song A", "artist": "Artist 1", "popularity": 85, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        # 05-01-2024 observed with Song B only -> Song A genuinely absent
+        {"date": "05-01-2024", "position": 1, "song": "Song B", "artist": "Artist 2", "popularity": 90, "duration_ms": 200000, "album_type": "album", "total_tracks": 10, "is_explicit": True, "album_cover_url": ""},
+        # 06-01-2024 Song A returns
+        {"date": "06-01-2024", "position": 5, "song": "Song A", "artist": "Artist 1", "popularity": 88, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+    ]
+    df, report = load_and_clean_data(_make_csv(rows))
+    assert "2024-01-03" in report.missing_snapshot_dates
+    spells, summary = compute_chart_spells(df)
+    song_a = summary[summary["song"] == "Song A"].iloc[0]
+    assert song_a["num_reentries"] == 1
+    assert song_a["total_appearances"] == 4
+
+
+def test_duplicate_and_missing_popularity_handling():
+    rows = [
+        {"date": "01-01-2024", "position": 5, "song": " Track ", "artist": "Artist X", "popularity": None, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        {"date": "01-01-2024", "position": 5, "song": " Track ", "artist": "Artist X", "popularity": None, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+    ]
+    df, report = load_and_clean_data(_make_csv(rows))
+    assert report.exact_duplicates_removed == 1
+    assert report.invalid_popularity_count == 1
+    assert len(df) == 1
+
+
+def test_empty_dataframe_guards():
+    empty = pd.DataFrame()
+    spells, summary = compute_chart_spells(empty)
+    assert spells.empty
+    assert summary.empty
+    assert compute_artist_leaderboard(summary).empty
+    assert compute_survival_curve(spells).empty
