@@ -274,6 +274,40 @@ def compute_album_size_buckets(song_summary: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def compute_duration_buckets(song_summary: pd.DataFrame) -> pd.DataFrame:
+    """Group songs by track duration (<2.5m, 2.5-3.5m, >3.5m)."""
+    if song_summary.empty:
+        return pd.DataFrame(columns=["duration_bucket", "song_count", "avg_momentum"])
+    work = song_summary.dropna(subset=["duration_min"]).copy()
+    work["duration_bucket"] = pd.cut(
+        work["duration_min"],
+        bins=[0, 2.5, 3.5, 10**6],
+        labels=["Short (<2.5m)", "Standard (2.5-3.5m)", "Long (>3.5m)"],
+    )
+    return (
+        work.groupby("duration_bucket", observed=False, as_index=False)
+        .agg(song_count=("track_id", "count"), avg_momentum=("max_momentum_score", "mean"))
+        .round(2)
+    )
+
+
+def compute_first_entry_vs_reentry_summary(spells: pd.DataFrame) -> pd.DataFrame:
+    """Return a clean summary table comparing First Entry vs Re-entry spells."""
+    if spells.empty:
+        return pd.DataFrame()
+    return (
+        spells.groupby("entry_type", as_index=False)
+        .agg(
+            spells=("spell_num", "count"),
+            avg_momentum=("momentum_score", "mean"),
+            median_peak_rank=("peak_rank", "median"),
+            avg_retention_days=("days_on_chart", "mean"),
+            top10_rate_pct=("peak_rank", lambda s: (s <= 10).mean() * 100.0),
+        )
+        .round(2)
+    )
+
+
 def compute_survival_curve(spells: pd.DataFrame, max_window: int = 30) -> pd.DataFrame:
     """Compute survival-style retention curve (% of spells still charting at day k)."""
     if spells.empty:
