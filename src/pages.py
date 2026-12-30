@@ -248,6 +248,17 @@ def render_reentry_intelligence(df: pd.DataFrame, spells: pd.DataFrame, song_sum
         else:
             st.info("No re-entry gaps to display for current filters.")
 
+    tier_df = compute_reentry_tier(song_summary)
+    if not tier_df.empty:
+        fig_tier = px.pie(
+            tier_df,
+            names="tier",
+            values="song_count",
+            hole=0.55,
+            color_discrete_sequence=CHART_COLORS,
+        )
+        st.plotly_chart(style_plotly_fig(fig_tier, "Song Distribution by Comeback Frequency Tier", 340), use_container_width=True)
+
     st.markdown('<div class="section-header">Searchable Song-Level History & Timeline</div>', unsafe_allow_html=True)
     song_options = song_summary.sort_values(["num_reentries", "total_appearances"], ascending=False)
     labels = [f"{r['song']} — {r['artist']} ({int(r['num_reentries'])} re-entries)" for _, r in song_options.iterrows()]
