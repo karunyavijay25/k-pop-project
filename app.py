@@ -35,13 +35,11 @@ NAV_ITEMS = {
 }
 
 
-@st.cache_data(show_spinner="Loading and validating South Korea Top 50 dataset...")
-def get_processed_data(file_bytes: bytes | None, file_name: str | None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, DataQualityReport]:
-    if file_bytes is not None:
-        import io
-        df, report = load_and_clean_data(io.BytesIO(file_bytes))
-    else:
-        df, report = load_and_clean_data(str(DEFAULT_DATA_PATH))
+@st.cache_data(show_spinner="Validating and analyzing uploaded dataset...")
+def get_processed_data(file_bytes: bytes) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, DataQualityReport]:
+    import io
+
+    df, report = load_and_clean_data(io.BytesIO(file_bytes))
     spells, song_summary = compute_chart_spells(df)
     artist_df = compute_artist_leaderboard(song_summary)
     return df, spells, song_summary, artist_df, report
@@ -62,21 +60,36 @@ def main() -> None:
             "Import dataset",
             type=["csv"],
             help="Upload a South Korea Top 50 CSV file.",
+            key="csv_uploader",
         )
-        file_bytes = uploaded.getvalue() if uploaded is not None else None
-        file_name = uploaded.name if uploaded is not None else None
+        if uploaded is not None:
+            st.session_state["uploaded_file_bytes"] = uploaded.getvalue()
+            st.session_state["uploaded_file_name"] = uploaded.name
+        else:
+            st.session_state["uploaded_file_bytes"] = None
+            st.session_state["uploaded_file_name"] = None
+
+        file_bytes = st.session_state.get("uploaded_file_bytes")
+        file_name = st.session_state.get("uploaded_file_name")
         if file_name:
             st.caption(f"Active: {file_name}")
 
-        if file_bytes is None and not DEFAULT_DATA_PATH.exists():
-            st.error("Default dataset not found at `data/south_korea_top50.csv`. Please upload a CSV file.")
-            st.stop()
+        df = pd.DataFrame()
+        spells = pd.DataFrame()
+        song_summary = pd.DataFrame()
+        artist_df = pd.DataFrame()
+        quality_report = DataQualityReport()
 
-        try:
-            df, spells, song_summary, artist_df, quality_report = get_processed_data(file_bytes, file_name)
-        except Exception as exc:
-            st.error(f"Dataset error: {exc}")
-            st.stop()
+        if file_bytes is not None:
+            try:
+                df, spells, song_summary, artist_df, quality_report = get_processed_data(file_bytes)
+            except Exception as exc:
+                st.error(f"Invalid CSV file: {exc}")
+                df = pd.DataFrame()
+                spells = pd.DataFrame()
+                song_summary = pd.DataFrame()
+                artist_df = pd.DataFrame()
+                quality_report = DataQualityReport()
 
         if "active_page" not in st.session_state:
             st.session_state["active_page"] = "Executive Overview"
@@ -101,66 +114,81 @@ def main() -> None:
             unsafe_allow_html=True,
         )
 
-        min_date = df["date"].min().date()
-        max_date = df["date"].max().date()
-
-        if st.button("Reset Filters", use_container_width=True):
+        has_data = not df.empty
+        if st.button("Reset Filters", use_container_width=True, disabled=not has_data):
             for key in ["f_dates", "f_search", "f_artists", "f_min_re", "f_album", "f_explicit", "f_mom"]:
                 st.session_state.pop(key, None)
             st.rerun()
 
-        date_range = st.date_input(
-            "Date Range",
-            value=(min_date, max_date),
-            min_value=min_date,
-            max_value=max_date,
-            key="f_dates",
-        )
-        song_search = st.text_input("Song Search", placeholder="Type song title...", key="f_search")
-        all_artists = sorted(song_summary["artist"].unique().tolist())
-        selected_artists = st.multiselect("Artist Selection", all_artists, default=[], key="f_artists")
+        if has_data:
+            min_date = df["date"].min().date()
+            max_date = df["date"].max().date()
+            date_range = st.date_input(
+                "Date Range",
+                value=(min_date, max_date),
+                min_value=min_date,
+                max_value=max_date,
+                key="f_dates",
+            )
+            song_search = st.text_input("Song Search", placeholder="Type song title...", key="f_search")
+            all_artists = sorted(song_summary["artist"].unique().tolist())
+            selected_artists = st.multiselect("Artist Selection", all_artists, default=[], key="f_artists")
 
-        max_re = int(song_summary["num_reentries"].max()) if not song_summary.empty else 0
-        min_reentries = st.slider("Minimum Re-entry Count", 0, max(1, max_re), 0, key="f_min_re")
+            max_re = int(song_summary["num_reentries"].max()) if not song_summary.empty else 0
+            min_reentries = st.slider("Minimum Re-entry Count", 0, max(1, max_re), 0, key="f_min_re")
 
-        album_types = sorted(song_summary["album_type"].unique().tolist())
-        selected_albums = st.multiselect("Album Type", album_types, default=album_types, key="f_album")
+            album_types = sorted(song_summary["album_type"].unique().tolist())
+            selected_albums = st.multiselect("Album Type", album_types, default=album_types, key="f_album")
 
-        explicit_filter = st.selectbox("Explicit Content", ["All", "Clean Only", "Explicit Only"], key="f_explicit")
-        mom_range = st.slider("Momentum Score Range", 0.0, 100.0, (0.0, 100.0), step=1.0, key="f_mom")
+            explicit_filter = st.selectbox("Explicit Content", ["All", "Clean Only", "Explicit Only"], key="f_explicit")
+            mom_range = st.slider("Momentum Score Range", 0.0, 100.0, (0.0, 100.0), step=1.0, key="f_mom")
+        else:
+            st.date_input("Date Range", disabled=True)
+            st.text_input("Song Search", placeholder="Upload CSV to enable", disabled=True)
+            st.multiselect("Artist Selection", [], disabled=True)
+            st.slider("Minimum Re-entry Count", 0, 10, 0, disabled=True)
+            st.multiselect("Album Type", [], disabled=True)
+            st.selectbox("Explicit Content", ["All"], disabled=True)
+            st.slider("Momentum Score Range", 0.0, 100.0, (0.0, 100.0), disabled=True)
 
-    # Apply filters
-    start_d, end_d = (date_range[0], date_range[1]) if isinstance(date_range, tuple) and len(date_range) == 2 else (min_date, max_date)
-    f_df = df[(df["date"].dt.date >= start_d) & (df["date"].dt.date <= end_d)]
-
-    f_songs = song_summary.copy()
-    if song_search.strip():
-        f_songs = f_songs[f_songs["song"].str.contains(song_search.strip(), case=False, na=False)]
-    if selected_artists:
-        f_songs = f_songs[f_songs["artist"].isin(selected_artists)]
-    if min_reentries > 0:
-        f_songs = f_songs[f_songs["num_reentries"] >= min_reentries]
-    if selected_albums:
-        f_songs = f_songs[f_songs["album_type"].isin(selected_albums)]
+    if not has_data:
+        f_df = df
+        f_spells = spells
+        f_songs = song_summary
+        f_artist_df = artist_df
     else:
-        f_songs = f_songs.iloc[0:0]
-    if explicit_filter == "Clean Only":
-        f_songs = f_songs[~f_songs["is_explicit"]]
-    elif explicit_filter == "Explicit Only":
-        f_songs = f_songs[f_songs["is_explicit"]]
+        # Apply filters
+        start_d, end_d = (date_range[0], date_range[1]) if isinstance(date_range, tuple) and len(date_range) == 2 else (min_date, max_date)
+        f_df = df[(df["date"].dt.date >= start_d) & (df["date"].dt.date <= end_d)]
 
-    valid_ids = set(f_songs["track_id"])
-    f_spells = spells[
-        (spells["track_id"].isin(valid_ids))
-        & (spells["entry_date"].dt.date >= start_d)
-        & (spells["entry_date"].dt.date <= end_d)
-        & (spells["momentum_score"] >= mom_range[0])
-        & (spells["momentum_score"] <= mom_range[1])
-    ]
-    valid_ids_after_mom = set(f_spells["track_id"])
-    f_songs = f_songs[f_songs["track_id"].isin(valid_ids_after_mom)]
-    f_df = f_df[f_df["track_id"].isin(valid_ids_after_mom)]
-    f_artist_df = compute_artist_leaderboard(f_songs)
+        f_songs = song_summary.copy()
+        if song_search.strip():
+            f_songs = f_songs[f_songs["song"].str.contains(song_search.strip(), case=False, na=False)]
+        if selected_artists:
+            f_songs = f_songs[f_songs["artist"].isin(selected_artists)]
+        if min_reentries > 0:
+            f_songs = f_songs[f_songs["num_reentries"] >= min_reentries]
+        if selected_albums:
+            f_songs = f_songs[f_songs["album_type"].isin(selected_albums)]
+        else:
+            f_songs = f_songs.iloc[0:0]
+        if explicit_filter == "Clean Only":
+            f_songs = f_songs[~f_songs["is_explicit"]]
+        elif explicit_filter == "Explicit Only":
+            f_songs = f_songs[f_songs["is_explicit"]]
+
+        valid_ids = set(f_songs["track_id"])
+        f_spells = spells[
+            (spells["track_id"].isin(valid_ids))
+            & (spells["entry_date"].dt.date >= start_d)
+            & (spells["entry_date"].dt.date <= end_d)
+            & (spells["momentum_score"] >= mom_range[0])
+            & (spells["momentum_score"] <= mom_range[1])
+        ]
+        valid_ids_after_mom = set(f_spells["track_id"])
+        f_songs = f_songs[f_songs["track_id"].isin(valid_ids_after_mom)]
+        f_df = f_df[f_df["track_id"].isin(valid_ids_after_mom)]
+        f_artist_df = compute_artist_leaderboard(f_songs)
 
     # Route to selected page
     if page == "Executive Overview":

@@ -35,7 +35,7 @@ from src.theme import (
 
 def _empty_guard(df: pd.DataFrame, label: str = "records") -> bool:
     if df.empty:
-        st.warning(f"No {label} match the current filter selection. Adjust or reset filters in the sidebar.")
+        st.info("No dataset uploaded. Import a South Korea Top 50 CSV file to begin analysis.")
         return True
     return False
 
@@ -51,7 +51,18 @@ def render_executive_overview(
     quality_report: DataQualityReport,
 ) -> None:
     render_page_header("Executive Overview", "Market-wide comeback activity, re-entry volume, and top-performing tracks.")
-    if _empty_guard(df):
+    if df.empty:
+        c1, c2, c3, c4 = st.columns(4)
+        with c1:
+            render_kpi_card("Total Songs", "0", "0 chart appearances")
+        with c2:
+            render_kpi_card("Unique Artists", "0", "Awaiting dataset")
+        with c3:
+            render_kpi_card("Re-entry Events", "0", "0 songs")
+        with c4:
+            render_kpi_card("Average Momentum", "0", "M = 0.40R + 0.30P + 0.30S")
+        st.markdown("<div style='height: 16px'></div>", unsafe_allow_html=True)
+        st.info("No dataset uploaded. Import a South Korea Top 50 CSV file to begin analysis.")
         return
 
     reentries = spells[spells["is_reentry"]] if not spells.empty else pd.DataFrame()
@@ -565,6 +576,8 @@ def render_research_reports(
     quality_report: DataQualityReport,
 ) -> None:
     render_page_header("Research Reports & Export", "Automated findings, data quality audit, and downloadable research datasets.")
+    if _empty_guard(df):
+        return
 
     summary = generate_research_summary(spells, song_summary, artist_df)
     st.markdown('<div class="section-header">Automated Key Findings</div>', unsafe_allow_html=True)
