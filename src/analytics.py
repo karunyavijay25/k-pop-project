@@ -228,6 +228,19 @@ def compute_artist_leaderboard(song_summary: pd.DataFrame) -> pd.DataFrame:
     return artist_df.round(2)
 
 
+def compute_monthly_comeback_trends(spells: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate monthly counts of First Entry vs Re-entry spells."""
+    if spells.empty:
+        return pd.DataFrame(columns=["month", "entry_type", "spell_count", "avg_momentum"])
+    work = spells.copy()
+    work["month"] = work["entry_date"].dt.to_period("M").astype(str)
+    return (
+        work.groupby(["month", "entry_type"], as_index=False)
+        .agg(spell_count=("spell_num", "count"), avg_momentum=("momentum_score", "mean"))
+        .round(2)
+    )
+
+
 def compute_survival_curve(spells: pd.DataFrame, max_window: int = 30) -> pd.DataFrame:
     """Compute survival-style retention curve (% of spells still charting at day k)."""
     if spells.empty:
