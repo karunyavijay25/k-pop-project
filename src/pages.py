@@ -293,6 +293,10 @@ def render_momentum_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) -
     if _empty_guard(spells, "chart spells"):
         return
 
+    entry_summary = compute_first_entry_vs_reentry_summary(spells)
+    if not entry_summary.empty:
+        st.dataframe(entry_summary, hide_index=True, use_container_width=True)
+
     c1, c2 = st.columns(2)
     with c1:
         fig_hist = px.histogram(
