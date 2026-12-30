@@ -19,20 +19,20 @@ from src.pages import (
     render_statistical_insights,
     render_sustainability,
 )
-from src.theme import inject_custom_css
+from src.theme import inject_custom_css, render_brand_logo
 
 DEFAULT_DATA_PATH = Path(__file__).parent / "data" / "south_korea_top50.csv"
 
-PAGES = [
-    "Executive Overview",
-    "Chart Re-entry Intelligence",
-    "Comeback Momentum Analysis",
-    "Momentum Sustainability",
-    "Content Attribute Analysis",
-    "Fandom Intensity Leaderboard",
-    "Statistical Insights",
-    "Research Reports & Export",
-]
+NAV_ITEMS = {
+    "◈  Overview": "Overview",
+    "↺  Re-entry Intelligence": "Re-entry Intelligence",
+    "⚡  Momentum Analysis": "Momentum Analysis",
+    "◷  Sustainability": "Sustainability",
+    "♫  Content Analysis": "Content Analysis",
+    "★  Fandom Intelligence": "Fandom Intelligence",
+    "∑  Statistical Insights": "Statistical Insights",
+    "⎙  Research Reports": "Research Reports",
+}
 
 
 @st.cache_data(show_spinner="Loading and validating South Korea Top 50 dataset...")
@@ -56,8 +56,7 @@ def main() -> None:
     inject_custom_css()
 
     with st.sidebar:
-        st.markdown("### K-MOMENTUM INTELLIGENCE")
-        st.caption("South Korea Top 50 Comeback & Fandom Analytics")
+        render_brand_logo()
 
         uploaded = st.file_uploader("Upload Dataset (CSV)", type=["csv"], help="Optional: upload a custom South Korea Top 50 CSV.")
         file_bytes = uploaded.getvalue() if uploaded is not None else None
@@ -73,7 +72,8 @@ def main() -> None:
             st.error(f"Dataset error: {exc}")
             st.stop()
 
-        page = st.radio("Navigation", PAGES, label_visibility="collapsed")
+        nav_choice = st.radio("Navigation", list(NAV_ITEMS.keys()), label_visibility="collapsed")
+        page = NAV_ITEMS[nav_choice]
         st.markdown("---")
         st.markdown("#### Interactive Filters")
 
@@ -139,21 +139,21 @@ def main() -> None:
     f_artist_df = compute_artist_leaderboard(f_songs)
 
     # Route to selected page
-    if page == "Executive Overview":
+    if page == "Overview":
         render_executive_overview(f_df, f_spells, f_songs, f_artist_df, quality_report)
-    elif page == "Chart Re-entry Intelligence":
+    elif page == "Re-entry Intelligence":
         render_reentry_intelligence(f_df, f_spells, f_songs)
-    elif page == "Comeback Momentum Analysis":
+    elif page == "Momentum Analysis":
         render_momentum_analysis(f_spells, f_songs)
-    elif page == "Momentum Sustainability":
+    elif page == "Sustainability":
         render_sustainability(f_spells)
-    elif page == "Content Attribute Analysis":
+    elif page == "Content Analysis":
         render_content_analysis(f_spells, f_songs)
-    elif page == "Fandom Intensity Leaderboard":
+    elif page == "Fandom Intelligence":
         render_fandom_leaderboard(f_songs, f_artist_df)
     elif page == "Statistical Insights":
         render_statistical_insights(f_spells, f_songs)
-    elif page == "Research Reports & Export":
+    elif page == "Research Reports":
         render_research_reports(f_df, f_spells, f_songs, f_artist_df, quality_report)
 
 

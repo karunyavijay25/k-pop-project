@@ -69,6 +69,8 @@ def compute_chart_spells(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     spells["rank_volatility"] = spells["rank_volatility"].fillna(0.0)
     spells["is_reentry"] = spells["spell_num"] > 1
     spells["entry_type"] = np.where(spells["is_reentry"], "Re-entry", "First Entry")
+    max_obs_idx = int(observed_dates.shape[0] - 1)
+    spells["is_right_censored"] = spells["exit_obs_idx"] == max_obs_idx
 
     # Peak date & days to peak within each spell
     peak_rows = (
@@ -318,6 +320,23 @@ def compute_correlations(df: pd.DataFrame, pairs: list[tuple[str, str]]) -> pd.D
                 }
             )
     return pd.DataFrame(rows)
+
+
+def compute_correlation_matrix(song_summary: pd.DataFrame) -> pd.DataFrame:
+    """Compute Spearman correlation matrix for key numeric song-level metrics."""
+    cols = [
+        "num_reentries",
+        "max_momentum_score",
+        "avg_sustainability",
+        "fandom_score",
+        "best_rank",
+        "total_appearances",
+        "duration_min",
+    ]
+    available = [c for c in cols if c in song_summary.columns]
+    if len(available) < 2 or song_summary.empty:
+        return pd.DataFrame()
+    return song_summary[available].corr(method="spearman").round(3)
 
 
 def detect_iqr_outliers(df: pd.DataFrame, col: str) -> pd.DataFrame:

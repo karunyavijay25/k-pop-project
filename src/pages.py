@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.analytics import (
+    compute_correlation_matrix,
     compute_correlations,
     compute_survival_curve,
     detect_iqr_outliers,
@@ -19,7 +20,7 @@ from src.analytics import (
     run_group_comparison,
 )
 from src.data_loader import DataQualityReport
-from src.theme import CHART_COLORS, PALETTE, render_kpi_card, style_plotly_fig
+from src.theme import CHART_COLORS, PALETTE, render_kpi_card, render_song_card, style_plotly_fig
 
 
 def _empty_guard(df: pd.DataFrame, label: str = "records") -> bool:
@@ -156,6 +157,18 @@ def render_executive_overview(
             )
         else:
             st.info("No re-entry events in the selected filter range.")
+
+    st.markdown('<div class="section-header">High-Momentum Songs</div>', unsafe_allow_html=True)
+    high_mom = song_summary.sort_values("max_momentum_score", ascending=False).head(6)
+    hm_cols = st.columns(3)
+    for idx, (_, row) in enumerate(high_mom.iterrows()):
+        with hm_cols[idx % 3]:
+            render_song_card(
+                row.get("album_cover_url", ""),
+                row["song"],
+                f"{row['artist']} · Peak #{int(row['best_rank'])}",
+                f"M {row['max_momentum_score']:.1f}",
+            )
 
 
 # ---------------------------------------------------------------------------
@@ -298,6 +311,15 @@ def render_sustainability(spells: pd.DataFrame) -> None:
     st.markdown("## Momentum Sustainability")
     if _empty_guard(spells, "chart spells"):
         return
+
+    if "is_right_censored" in spells.columns:
+        censored_n = int(spells["is_right_censored"].sum())
+        if censored_n > 0:
+            st.markdown(
+                f'<div class="disclaimer-box">Observation Window Note: {censored_n} active chart spell(s) '
+                "extend to the final snapshot date (right-censored). Their full retention duration is not yet observed.</div>",
+                unsafe_allow_html=True,
+            )
 
     window = st.slider("Observation Window (Days)", min_value=7, max_value=90, value=30, step=1)
     surv = compute_survival_curve(spells, max_window=window)
@@ -472,6 +494,17 @@ def render_statistical_insights(spells: pd.DataFrame, song_summary: pd.DataFrame
         ],
     )
     st.dataframe(corr_df, hide_index=True, use_container_width=True)
+
+    corr_mat = compute_correlation_matrix(song_summary)
+    if not corr_mat.empty:
+        fig_hm = px.imshow(
+            corr_mat,
+            text_auto=True,
+            color_continuous_scale=["#22D3EE", "#181824", "#A78BFA"],
+            zmin=-1,
+            zmax=1,
+        )
+        st.plotly_chart(style_plotly_fig(fig_hm, "Spearman Correlation Heatmap", 400), use_container_width=True)
 
     st.markdown('<div class="section-header">Group Significance Tests (Mann-Whitney U & Welch t-test)</div>', unsafe_allow_html=True)
     tests = [

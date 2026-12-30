@@ -1,35 +1,42 @@
-<<<<<<< HEAD
 # K-Momentum Intelligence
 
 **Comeback Momentum, Chart Re-Entry & Fandom Intensity Analysis of South Korea Top 50 Playlist**
 
-## Project Introduction & Problem Statement
-Daily music charts reflect both organic listener discovery and organized fandom mobilization. In South Korea's Top 50 playlist, tracks frequently exit and re-enter the chart following promotional cycles, viral moments, or coordinated streaming pushes. K-Momentum Intelligence quantifies these comeback dynamics, separating genuine chart exits from missing snapshot dates, measuring comeback momentum and sustainability, and inferring behavioral fandom intensity proxies.
+## Project Overview
+K-Momentum Intelligence is a production-quality music analytics platform that analyzes daily South Korea Top 50 playlist snapshots to quantify chart re-entries, comeback momentum, post-comeback sustainability, content attribute effects, and behavioral fandom intensity proxies.
 
-## Objectives
-- Detect genuine chart re-entries while accounting for missing daily snapshot dates.
-- Quantify comeback momentum ($M$) and compare re-entries against initial chart debuts.
-- Model post-comeback sustainability, rank decay speed, and survival-style retention.
-- Evaluate content attributes (single vs. album, explicit vs. clean, duration, album size) with statistical significance testing.
-- Rank songs and artists using a transparent Fandom Intensity Proxy ($F$).
+## Problem Statement
+Daily music charts reflect both organic listener discovery and organized fandom mobilization. In South Korea's Top 50 playlist, tracks frequently exit and re-enter the chart following promotional cycles, viral moments, or coordinated streaming pushes. Distinguishing genuine chart exits from missing daily snapshots—and quantifying the strength and durability of each comeback—requires a rigorous, reproducible analytical pipeline.
+
+## Architecture
+```text
+├── app.py                  # Streamlit entry point, custom sidebar, global filters, page routing
+├── requirements.txt        # Pinned Python dependencies
+├── .gitignore              # GitHub-ready exclusions (.venv, __pycache__, .DS_Store, .env)
+├── data/
+│   └── south_korea_top50.csv
+├── src/
+│   ├── data_loader.py      # Schema validation, normalization, deduplication, DataQualityReport
+│   ├── analytics.py        # Re-entry detection, Momentum (M), Fandom Proxy (F), Survival, Stats
+│   ├── theme.py            # Dark editorial theme (#09090F / #10101A / #181824), KPI & song cards
+│   └── pages.py            # 8 interactive dashboard modules
+└── tests/
+    └── test_analytics.py   # Pytest unit & integration suite
+```
 
 ## Technology Stack
 - **Python 3.11+**
-- **Streamlit** (Interactive web application)
-- **Pandas & NumPy** (Data processing & vectorized analytics)
-- **Plotly Express & Graph Objects** (Interactive visualizations)
-- **SciPy & Statsmodels** (Statistical hypothesis testing & correlations)
+- **Streamlit** (Interactive web application & caching)
+- **Pandas & NumPy** (Vectorized data processing & analytical engine)
+- **Plotly Express & Graph Objects** (Interactive dark-themed visualizations)
+- **SciPy & Statsmodels** (Hypothesis testing, correlations, outlier detection)
 
-## Dataset Description
-South Korea Top 50 daily playlist snapshots (`data/south_korea_top50.csv`, 27,800 raw rows spanning `2024-05-18` to `2025-11-27`, 555 observed days across a 559-day span).
-Columns: `date`, `position`, `song`, `artist`, `popularity`, `duration_ms`, `album_type`, `total_tracks`, `is_explicit`, `album_cover_url`.
-
-## Methodology & KPI Formulas
-- **Re-entry Detection**: A re-entry occurs when a normalized `(song, artist)` pair returns after at least one complete *observed* day of absence.
-- **Momentum Spike Score**:
+## Analytical Methodology & KPI Definitions
+- **Observed-Date Re-entry Detection**: A re-entry occurs when a normalized `(song, artist)` pair returns after at least one complete *observed* day of absence. Missing snapshot dates are excluded from the observed-date index so they never trigger false exits. Spells extending to the final snapshot date are flagged as `is_right_censored` to prevent look-ahead bias.
+- **Momentum Spike Score ($M$)**:
   $$M = 0.40R + 0.30P + 0.30S$$
   where $R$ = normalized rank improvement, $P$ = normalized popularity increase, $S$ = normalized short-term retention (0–100).
-- **Fandom Intensity Proxy Score**:
+- **Fandom Intensity Proxy ($F$)**:
   $$F = 0.35E + 0.30M + 0.20G + 0.15V$$
   where $E$ = normalized re-entry frequency, $M$ = normalized comeback momentum, $G$ = normalized rank recovery speed, $V$ = normalized popularity spike sharpness (0–100).
 
@@ -39,19 +46,10 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-## Dashboard Modules
-1. **Executive Overview**: High-level KPIs, daily chart activity, top comeback artists, recent highlights.
-2. **Chart Re-entry Intelligence**: Re-entry count & gap distributions, searchable song-level rank trajectories.
-3. **Comeback Momentum Analysis**: First-entry vs. re-entry comparisons, 7-day rank movement, popularity spikes.
-4. **Momentum Sustainability**: Configurable survival-style retention curves, rank decay speed, volatility.
-5. **Content Attribute Analysis**: Single vs. album, explicit vs. clean, duration & album size relationships.
-6. **Fandom Intensity Leaderboard**: Top 10/20 songs and artist rankings with behavioral proxy disclaimer.
-7. **Statistical Insights**: Pearson/Spearman correlations, Mann-Whitney U & Welch's t-tests, IQR outlier detection.
-8. **Research Reports & Export**: Automated findings, data quality report, CSV/Excel/Markdown downloads.
+## Screenshots
+> Add screenshots of the deployed dashboard here (e.g., `docs/overview.png`, `docs/reentry_intelligence.png`, `docs/fandom_leaderboard.png`).
 
-## Research Limitations
-- Fandom Intensity Proxy ($F$) is inferred solely from Top 50 playlist behavior and does not directly measure fan counts or prove causality.
-- Playlist popularity (0–100) is a platform-derived composite metric rather than raw stream counts.
-=======
-# k-pop-project
->>>>>>> f684a8534314296cb3847815117dcc96d9ad0430
+## Limitations
+- **Behavioral Proxy**: Fandom Intensity Proxy ($F$) is inferred strictly from Top 50 playlist behavior and does not directly measure fan counts or prove causality.
+- **Platform Metric**: Popularity (0–100) is a platform-derived composite index rather than raw stream counts.
+- **Right-Censoring**: Active chart spells at the end of the dataset window have incomplete retention durations.
