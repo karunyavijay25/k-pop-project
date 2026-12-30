@@ -352,6 +352,20 @@ def format_pct(val: float) -> str:
     return f"{val:.1f}%"
 
 
+def render_metric_pill(label: str, value: str) -> None:
+    """Render a compact inline metric pill."""
+    st.markdown(
+        f"""
+        <span style="display:inline-flex; align-items:center; gap:6px; background:{PALETTE['card']};
+        border:1px solid {PALETTE['border']}; border-radius:999px; padding:4px 12px; font-size:0.78rem; margin-right:6px;">
+            <span style="color:{PALETTE['muted']};">{label}</span>
+            <span style="color:{PALETTE['text']}; font-weight:600;">{value}</span>
+        </span>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def render_brand_logo() -> None:
     """Render K-MOMENTUM INTELLIGENCE brand header in sidebar."""
     st.markdown(
