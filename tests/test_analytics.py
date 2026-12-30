@@ -96,3 +96,17 @@ def test_minmax_0_100_edge_cases():
     varied = pd.Series([10.0, 20.0, 30.0])
     res = minmax_0_100(varied)
     assert list(res) == [0.0, 50.0, 100.0]
+
+
+def test_right_censored_spell_flagging():
+    rows = [
+        {"date": "01-01-2024", "position": 5, "song": "Active", "artist": "A", "popularity": 80, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        {"date": "02-01-2024", "position": 4, "song": "Active", "artist": "A", "popularity": 82, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+        {"date": "01-01-2024", "position": 10, "song": "Exited", "artist": "B", "popularity": 75, "duration_ms": 180000, "album_type": "single", "total_tracks": 1, "is_explicit": False, "album_cover_url": ""},
+    ]
+    df, _ = load_and_clean_data(_make_csv(rows))
+    spells, _ = compute_chart_spells(df)
+    active = spells[spells["song"] == "Active"].iloc[0]
+    exited = spells[spells["song"] == "Exited"].iloc[0]
+    assert bool(active["is_right_censored"]) is True
+    assert bool(exited["is_right_censored"]) is False
