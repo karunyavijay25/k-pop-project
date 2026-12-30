@@ -557,6 +557,19 @@ def render_fandom_leaderboard(song_summary: pd.DataFrame, artist_df: pd.DataFram
         )
         st.plotly_chart(style_plotly_fig(fig_art, f"Top {top_n} Artists", 420), use_container_width=True)
 
+    cons_df = compute_artist_momentum_consistency(song_summary.rename(columns={"max_momentum_score": "momentum_score", "total_spells": "spell_num"}))
+    if not cons_df.empty:
+        fig_cons = px.scatter(
+            cons_df,
+            x="avg_momentum",
+            y="momentum_std",
+            size="spells",
+            hover_name="artist",
+            color_discrete_sequence=[PALETTE["primary"]],
+            labels={"avg_momentum": "Avg Momentum", "momentum_std": "Momentum Std Dev"},
+        )
+        st.plotly_chart(style_plotly_fig(fig_cons, "Artist Momentum Consistency (Avg vs. Volatility)", CHART_HEIGHT_GRID), use_container_width=True)
+
 
 # ---------------------------------------------------------------------------
 # 7. Statistical Insights
