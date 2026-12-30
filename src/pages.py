@@ -483,6 +483,33 @@ def render_content_analysis(spells: pd.DataFrame, song_summary: pd.DataFrame) ->
         )
         st.plotly_chart(style_plotly_fig(fig_size, "Album Size vs. Comeback Intensity", 350), use_container_width=True)
 
+    c5, c6 = st.columns(2)
+    with c5:
+        size_b = compute_album_size_buckets(song_summary)
+        if not size_b.empty:
+            fig_sb = px.bar(
+                size_b,
+                x="size_bucket",
+                y="avg_momentum",
+                color="size_bucket",
+                color_discrete_sequence=CHART_COLORS,
+                labels={"size_bucket": "Release Size", "avg_momentum": "Avg Max Momentum"},
+            )
+            st.plotly_chart(style_plotly_fig(fig_sb, "Momentum by Release Size Bucket", 340), use_container_width=True)
+
+    with c6:
+        dur_b = compute_duration_buckets(song_summary)
+        if not dur_b.empty:
+            fig_db = px.bar(
+                dur_b,
+                x="duration_bucket",
+                y="avg_momentum",
+                color="duration_bucket",
+                color_discrete_sequence=CHART_COLORS,
+                labels={"duration_bucket": "Duration Bucket", "avg_momentum": "Avg Max Momentum"},
+            )
+            st.plotly_chart(style_plotly_fig(fig_db, "Momentum by Song Duration Bucket", 340), use_container_width=True)
+
 
 # ---------------------------------------------------------------------------
 # 6. Fandom Intensity Leaderboard
