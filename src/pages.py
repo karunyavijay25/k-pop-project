@@ -12,9 +12,16 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from src.analytics import (
+    compute_album_size_buckets,
+    compute_artist_momentum_consistency,
     compute_correlation_matrix,
     compute_correlations,
+    compute_duration_buckets,
+    compute_first_entry_vs_reentry_summary,
+    compute_monthly_comeback_trends,
+    compute_reentry_tier,
     compute_survival_curve,
+    compute_top10_retention_rate,
     detect_iqr_outliers,
     generate_research_summary,
     run_group_comparison,
@@ -82,7 +89,8 @@ def render_executive_overview(
     with c3:
         render_kpi_card("Total Re-entry Events", f"{len(reentries):,}", f"Across {(song_summary['num_reentries'] > 0).sum():,} songs")
     with c4:
-        render_kpi_card("Avg Momentum Score", f"{avg_mom:.1f} / 100", "M = 0.40R + 0.30P + 0.30S")
+        top10_rate = compute_top10_retention_rate(spells)
+        render_kpi_card("Avg Momentum Score", f"{avg_mom:.1f} / 100", f"Top 10 peak rate: {top10_rate:.1f}%")
 
     st.markdown("<div style='height: 0.75rem'></div>", unsafe_allow_html=True)
     c5, c6 = st.columns(2)
@@ -137,6 +145,19 @@ def render_executive_overview(
         yaxis2=dict(title="Re-entries", overlaying="y", side="right", showgrid=False),
     )
     st.plotly_chart(style_plotly_fig(fig_daily, "Daily Average Popularity vs. Re-entry Events", CHART_HEIGHT_FULL), use_container_width=True)
+
+    monthly_df = compute_monthly_comeback_trends(spells)
+    if not monthly_df.empty:
+        fig_monthly = px.bar(
+            monthly_df,
+            x="month",
+            y="spell_count",
+            color="entry_type",
+            barmode="group",
+            color_discrete_map={"First Entry": PALETTE["secondary"], "Re-entry": PALETTE["primary"]},
+            labels={"month": "Month", "spell_count": "Chart Spells", "entry_type": "Entry Type"},
+        )
+        st.plotly_chart(style_plotly_fig(fig_monthly, "Monthly Comeback Trends: First Entry vs. Re-entry", CHART_HEIGHT_GRID), use_container_width=True)
 
     col_l, col_r = st.columns([1.1, 1.2])
     with col_l:
